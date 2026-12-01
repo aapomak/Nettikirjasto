@@ -424,6 +424,8 @@ h1 {
   background: var(--white);
   box-shadow: 0 10px 24px rgb(24 55 45 / 7%);
   cursor: pointer;
+  color: inherit;
+  text-decoration: none;
 }
 
 .search-result h2 {

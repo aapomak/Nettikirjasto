@@ -34,15 +34,11 @@
             <p class="catalog-eyebrow">Posionmäen kirjaston kokoelma</p>
             <h1>Jokaisella kirjalla on oma maailmansa.</h1>
             <p>
-              Löydä seuraava suosikkisi romaanien, rikosten, kauhun ja tositarinoiden joukosta.
+              Selaa kokoelmaa ja löydä kiinnostavaa luettavaa eri aiheista.
             </p>
             <a class="catalog-cta" href="#catalog">Tutustu kirjoihin <span aria-hidden="true">↓</span></a>
           </div>
-          <div class="catalog-showcase" aria-hidden="true">
-            <img class="showcase-cover showcase-cover-back" src="kuvat/Harakan_elämä.jpg" alt="" />
-            <img class="showcase-cover showcase-cover-front" src="kuvat/Mäentie.jpg" alt="" />
-            <img class="showcase-cover showcase-cover-side" src="kuvat/ST1_Ryöstö.jpg" alt="" />
-          </div>
+          <div class="catalog-showcase" id="catalog-showcase" aria-hidden="true"></div>
         </div>
       </section>
 
@@ -54,107 +50,24 @@
               <h2>Kirjahylly</h2>
             </div>
             <p id="catalog-count" class="catalog-count" aria-live="polite">
-              9 kirjaa kokoelmassa
+              Ladataan kirjoja...
             </p>
           </div>
 
           <div class="catalog-toolbar">
-            <div class="catalog-filters" role="group" aria-label="Rajaa kirjoja aihealueen mukaan">
-              <button class="catalog-filter is-active" type="button" data-category-filter="all" aria-pressed="true">Kaikki <span>9</span></button>
-              <button class="catalog-filter" type="button" data-category-filter="romaani" aria-pressed="false">Romaanit <span>2</span></button>
-              <button class="catalog-filter" type="button" data-category-filter="elamankerta" aria-pressed="false">Elämänkerrat <span>1</span></button>
-              <button class="catalog-filter" type="button" data-category-filter="kauhu" aria-pressed="false">Kauhu <span>2</span></button>
-              <button class="catalog-filter" type="button" data-category-filter="historia" aria-pressed="false">Historia <span>1</span></button>
-              <button class="catalog-filter" type="button" data-category-filter="rikos" aria-pressed="false">Rikos <span>2</span></button>
-              <button class="catalog-filter" type="button" data-category-filter="draama" aria-pressed="false">Draama <span>1</span></button>
-            </div>
+            <div
+              class="catalog-filters"
+              id="catalog-filters"
+              role="group"
+              aria-label="Rajaa kirjoja aihealueen mukaan"
+            ></div>
             <p class="catalog-hint">Valitse kirja nähdäksesi sen tiedot.</p>
           </div>
 
-          <div class="book-grid catalog-grid" id="catalog-grid">
-            <a class="book catalog-book" data-book-id="maentie" data-category="romaani" href="kirja.html?id=maentie">
-              <img class="book-cover" src="kuvat/Mäentie.jpg" alt="Mäentie-kirjan kansi" loading="lazy" />
-              <div class="catalog-book-info">
-                <span class="book-category">Romaani</span>
-                <h3>Mäentie</h3>
-                <p class="book-quantity" data-book-quantity></p>
-                <p>Aapo Mäkinen</p>
-              </div>
-            </a>
-            <a class="book catalog-book" data-book-id="suvun-kumivene" data-category="romaani" href="kirja.html?id=suvun-kumivene">
-              <img class="book-cover" src="kuvat/kumivene.jpg" alt="Suvun Kumivene -kirjan kansi" loading="lazy" />
-              <div class="catalog-book-info">
-                <span class="book-category">Romaani</span>
-                <h3>Suvun Kumivene</h3>
-                <p class="book-quantity" data-book-quantity></p>
-                <p>Mustafa Omar</p>
-              </div>
-            </a>
-            <a class="book catalog-book" data-book-id="harakan-elama" data-category="elamankerta" href="kirja.html?id=harakan-elama">
-              <img class="book-cover" src="kuvat/Harakan_elämä.jpg" alt="Harakan elämä -kirjan kansi" loading="lazy" />
-              <div class="catalog-book-info">
-                <span class="book-category">Elämänkerta</span>
-                <h3>Harakan elämä</h3>
-                <p class="book-quantity" data-book-quantity></p>
-                <p>Kaisa Heikkinen</p>
-              </div>
-            </a>
-            <a class="book catalog-book" data-book-id="matematiikan-kauhut" data-category="kauhu" href="kirja.html?id=matematiikan-kauhut">
-              <img class="book-cover" src="kuvat/Matematiikan_kauhut.jpg" alt="Matematiikan kauhut -kirjan kansi" loading="lazy" />
-              <div class="catalog-book-info">
-                <span class="book-category">Kauhu</span>
-                <h3>Matematiikan kauhut</h3>
-                <p class="book-quantity" data-book-quantity></p>
-                <p>Samu Posio</p>
-              </div>
-            </a>
-            <a class="book catalog-book" data-book-id="tokmannin-kellari-hirio" data-category="kauhu" href="kirja.html?id=tokmannin-kellari-hirio">
-              <img class="book-cover" src="kuvat/Tokmanni.jpg" alt="Tokmannin kellari hirviö -kirjan kansi" loading="lazy" />
-              <div class="catalog-book-info">
-                <span class="book-category">Kauhu</span>
-                <h3>Tokmannin kellari hirviö</h3>
-                <p class="book-quantity" data-book-quantity></p>
-                <p>Nimetön Työntekijä</p>
-              </div>
-            </a>
-            <a class="book catalog-book" data-book-id="suomen-historia" data-category="historia" href="kirja.html?id=suomen-historia">
-              <img class="book-cover" src="kuvat/Suomen_historia.jpg?v=2" alt="Suomen historia -kirjan kansi" loading="lazy" />
-              <div class="catalog-book-info">
-                <span class="book-category">Historia</span>
-                <h3>Suomen historia</h3>
-                <p class="book-quantity" data-book-quantity></p>
-                <p>Mustafa Omar</p>
-              </div>
-            </a>
-            <a class="book catalog-book" data-book-id="st1-suur-ryosto" data-category="rikos" href="kirja.html?id=st1-suur-ryosto">
-              <img class="book-cover" src="kuvat/ST1_Ryöstö.jpg" alt="ST1 Suur Ryöstö -kirjan kansi" loading="lazy" />
-              <div class="catalog-book-info">
-                <span class="book-category">Rikos</span>
-                <h3>ST1 Suur Ryöstö</h3>
-                <p class="book-quantity" data-book-quantity></p>
-                <p>Niko Harakka</p>
-              </div>
-            </a>
-            <a class="book catalog-book" data-book-id="smarketin-tapaturma" data-category="rikos" href="kirja.html?id=smarketin-tapaturma">
-              <img class="book-cover" src="kuvat/Smarket.jpg" alt="Smarketin Tapaturma -kirjan kansi" loading="lazy" />
-              <div class="catalog-book-info">
-                <span class="book-category">Rikos</span>
-                <h3>Smarketin Tapaturma</h3>
-                <p class="book-quantity" data-book-quantity></p>
-                <p>Miro Posio</p>
-              </div>
-            </a>
-            <a class="book catalog-book" data-book-id="final-boss" data-category="draama" href="kirja.html?id=final-boss">
-              <img class="book-cover" src="kuvat/anusaukko.jpg" alt="Final Boss -kirjan kansi" loading="lazy" />
-              <div class="catalog-book-info">
-                <span class="book-category">Draama</span>
-                <h3>Final Boss</h3>
-                <p class="book-quantity" data-book-quantity></p>
-                <p>Anu Saukko</p>
-              </div>
-            </a>
-          </div>
-          <p class="catalog-empty" id="catalog-empty" hidden>Ei kirjoja tässä aihealueessa.</p>
+          <div class="book-grid catalog-grid" id="catalog-grid"></div>
+          <p class="catalog-empty" id="catalog-empty" hidden>
+            Ei kirjoja tässä aihealueessa.
+          </p>
         </div>
       </section>
     </main>

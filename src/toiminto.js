@@ -1,135 +1,6 @@
-const books = [
-  {
-    id: "harakan-elama",
-    quantity: 3,
-    title: "Harakan elämä",
-    genre: "Elämän kerta",
-    author: "Kaisa Heikkinen",
-    image: "kuvat/Harakan_elämä.jpg",
-    description:
-      "Kaisa Heikkisen lämminhenkinen kertomus elämästä, muistoista ja pienistä arjen hetkistä.",
-  },
-  {
-    id: "maentie",
-    quantity: 5,
-    title: "Mäentie",
-    genre: "Romaani",
-    author: "Aapo Mäkinen",
-    image: "kuvat/Mäentie.jpg",
-    description:
-      "Matka Mäentielle vie lukijan kylän ihmisten, kohtaamisten ja yllättävien käänteiden keskelle.",
-  },
-  {
-    id: "suomen-historia",
-    quantity: 2,
-    title: "Suomen historia",
-    genre: "Historia",
-    author: "Mustafa Omar",
-    image: "kuvat/Suomen_historia.jpg?v=2",
-    description:
-      "Selkeä katsaus Suomen historian vaiheisiin ja tapahtumiin, jotka ovat muovanneet maata.",
-  },
-  {
-    id: "matematiikan-kauhut",
-    quantity: 4,
-    title: "Matematiikan kauhut",
-    genre: "Kauhu",
-    author: "Samu Posio",
-    image: "kuvat/Matematiikan_kauhut.jpg",
-    description:
-      "Laskut muuttuvat painajaisiksi tässä humoristisessa kauhutarinassa, jossa mikään vastaus ei ole helppo.",
-  },
-  {
-    id: "geometricaalinen-syoksy",
-    quantity: 2,
-    title: "Geometricaalinen Syöksy",
-    genre: "Romaani",
-    author: "Joe Metri Dash",
-    image: "kuvat/Joe_GD.jpg",
-    description:
-      "Vauhdikas seikkailu, jossa geometriset pulmat johdattavat päähenkilön yhä syvemmälle mysteeriin.",
-  },
-  {
-    id: "st1-suur-ryosto",
-    quantity: 5,
-    title: "ST1 Suur Ryöstö",
-    genre: "Rikos",
-    author: "Niko Harakka",
-    image: "kuvat/ST1_Ryöstö.jpg",
-    description:
-      "Huoltoasemalla tapahtunut ryöstö käynnistää rikostutkinnan, jossa jokaisella on jotakin salattavaa.",
-  },
-  {
-    id: "smarketin-tapaturma",
-    quantity: 3,
-    title: "Smarketin Tapaturma",
-    genre: "Rikos",
-    author: "Miro Posio",
-    image: "kuvat/Smarket.jpg",
-    description:
-      "Tavalliselta näyttävä päivä S-marketissa saa rikosjuonen liikkeelle ja herättää kysymyksiä tapahtuneesta.",
-  },
-  {
-    id: "tokmannin-kellari-hirio",
-    quantity: 4,
-    title: "Tokmannin kellari hirviö",
-    genre: "Kauhu",
-    author: "Nimetön Työntekijä",
-    image: "kuvat/Tokmanni.jpg",
-    description:
-      "Tokmannin kellarista kuuluu outoja ääniä, ja työntekijä päättää selvittää, mitä varastossa piilee.",
-  },
-  {
-    id: "final-boss",
-    quantity: 2,
-    title: "Final Boss",
-    genre: "Draama",
-    author: "Anu Saukko",
-    image: "kuvat/anusaukko.jpg",
-    description:
-      "Draama rohkeudesta kohdata elämän vaikeimmat vastukset ja löytää oma suunta niiden jälkeen.",
-  },
-  {
-    id: "harakkojen-salaisuus",
-    quantity: 5,
-    title: "Harakkojen salaisuus",
-    genre: "Rikos",
-    author: "Kaisa Heikkinen",
-    image: "kuvat/Harakan_elämä.jpg",
-    description:
-      "Harakoiden ympärille kietoutuva salaisuus saa kyläläiset etsimään johtolankoja ennen kuin on liian myöhäistä.",
-  },
-  {
-    id: "niko-files",
-    quantity: 3,
-    title: "Niko Files",
-    genre: "Rikos",
-    author: "Joonatan Soranta",
-    image: "kuvat/Joe_GD.jpg",
-    description:
-      "Niko kokoaa hajanaisia vihjeitä tapaukseen, jonka yksityiskohdat eivät tunnu sopivan yhteen.",
-  },
-  {
-    id: "suvun-kumivene",
-    quantity: 4,
-    title: "Suvun Kumivene",
-    genre: "Romaani",
-    author: "Mustafa Omar",
-    image: "kuvat/kumivene.jpg",
-    description:
-      "Suvun yhteinen retki kumiveneellä muuttuu kertomukseksi sukulaisista, muistoista ja yllätyksistä.",
-  },
-  {
-    id: "harakan-elama-2",
-    quantity: 2,
-    title: "Harakan elämä 2",
-    genre: "Elämän kerta",
-    author: "Kaisa Heikkinen",
-    image: "kuvat/Harakan_elämä.jpg",
-    description:
-      "Harakan elämä jatkuu uusien muistojen ja käänteiden parissa tässä tarinan toisessa osassa.",
-  },
-];
+let books = [];
+let activeSuggestion = -1;
+let activeCategory = "all";
 
 const form = document.getElementById("book-search-form");
 const input = document.getElementById("book-search");
@@ -141,119 +12,179 @@ const reservationBookId = document.getElementById("reservation-book-id");
 const reservedBooks = document.getElementById("reserved-books");
 const cartMessage = document.getElementById("cart-message");
 const cartEmpty = document.getElementById("cart-empty");
-
-async function loadCart() {
-  const response = await fetch("kori.php");
-
-  if (!response.ok) {
-    throw new Error(`Ostoskorin lataus epäonnistui (${response.status}).`);
-  }
-
-  return response.json();
-}
-
-loadCart()
-  .then((cart) => {
-    if (!cart.loggedIn) {
-      if (cartMessage) {
-        cartMessage.textContent = "Kirjaudu sisään nähdäksesi ostoskorisi.";
-      }
-      if (cartEmpty) {
-        cartEmpty.hidden = false;
-        cartEmpty.textContent = "Ostoskorin näkeminen vaatii kirjautumisen. ";
-        const loginLink = document.createElement("a");
-        loginLink.href = "kirjaudu.html";
-        loginLink.textContent = "Kirjaudu sisään";
-        cartEmpty.append(loginLink);
-      }
-      return;
-    }
-
-    document.querySelectorAll(".cart-link").forEach((link) => {
-      link.hidden = false;
-    });
-    document.querySelectorAll("[data-cart-count]").forEach((count) => {
-      count.textContent = cart.count;
-    });
-
-    if (!reservedBooks) {
-      return;
-    }
-
-    cartMessage.textContent = `Korissa ${cart.count} ${
-      cart.count === 1 ? "kirja" : "kirjaa"
-    }.`;
-    cartEmpty.hidden = cart.count > 0;
-
-    cart.bookIds.forEach((bookId) => {
-      const book = books.find((item) => item.id === bookId);
-      if (!book) {
-        return;
-      }
-
-      const card = document.createElement("a");
-      const image = document.createElement("img");
-      const info = document.createElement("div");
-      const title = document.createElement("h2");
-      const author = document.createElement("p");
-
-      card.className = "book catalog-book";
-      card.href = `kirja.html?id=${encodeURIComponent(book.id)}`;
-      image.className = "book-cover";
-      image.src = book.image;
-      image.alt = `${book.title} -kirjan kansi`;
-      image.loading = "lazy";
-      info.className = "catalog-book-info";
-      title.textContent = book.title;
-      author.textContent = book.author;
-      info.append(title, author);
-      card.append(image, info);
-      reservedBooks.append(card);
-    });
-  })
-  .catch((error) => {
-    console.error(error);
-    if (cartMessage) {
-      cartMessage.textContent = "Ostoskorin lataus epäonnistui. Yritä myöhemmin uudelleen.";
-    }
-  });
+const catalogGrid = document.getElementById("catalog-grid");
+const catalogFilters = document.getElementById("catalog-filters");
+const catalogCount = document.getElementById("catalog-count");
+const catalogEmpty = document.getElementById("catalog-empty");
 
 function openBook(book) {
   window.location.href = `kirja.html?id=${encodeURIComponent(book.id)}`;
 }
 
-function setupBookCard(card) {
-  const book = books.find((item) => item.id === card.dataset.bookId);
+function createBookCard(book, isCatalog = false) {
+  const card = document.createElement("a");
+  card.className = isCatalog ? "book catalog-book" : "book";
+  card.dataset.bookId = String(book.id);
+  card.href = `kirja.html?id=${encodeURIComponent(book.id)}`;
 
-  if (!book) {
+  if (isCatalog) {
+    card.dataset.category = book.genre;
+  }
+
+  if (book.image) {
+    const image = document.createElement("img");
+    image.className = "book-cover";
+    image.src = book.image;
+    image.alt = `${book.title} -kirjan kansi`;
+    image.loading = "lazy";
+    card.append(image);
+  } else {
+    const coverPlaceholder = document.createElement("div");
+    coverPlaceholder.className = "book-cover";
+    coverPlaceholder.setAttribute("aria-hidden", "true");
+    card.append(coverPlaceholder);
+  }
+
+  const info = document.createElement("div");
+  if (isCatalog) {
+    info.className = "catalog-book-info";
+    const category = document.createElement("span");
+    category.className = "book-category";
+    category.textContent = book.genre;
+    info.append(category);
+  }
+
+  const title = document.createElement("h3");
+  title.textContent = book.title;
+  info.append(title);
+
+  if (isCatalog) {
+    const quantity = document.createElement("p");
+    quantity.className = "book-quantity";
+    quantity.textContent = `Kirjastossa: ${book.quantity} kpl`;
+    info.append(quantity);
+  }
+
+  const details = document.createElement("p");
+  details.textContent = isCatalog
+    ? book.author
+    : [book.author, book.genre].filter(Boolean).join(" · ");
+  info.append(details);
+  card.append(info);
+  return card;
+}
+
+function renderFeaturedBooks() {
+  const featuredBooks = document.getElementById("featured-books");
+  if (!featuredBooks) {
     return;
   }
 
-  const quantity = card.querySelector("[data-book-quantity]");
-  if (quantity) {
-    quantity.textContent = `Kirjastossa: ${book.quantity} kpl`;
+  featuredBooks.replaceChildren(
+    ...books.slice(0, 4).map((book) => createBookCard(book)),
+  );
+}
+
+function renderCatalog() {
+  if (!catalogGrid || !catalogFilters) {
+    return;
   }
 
-  if (card.tagName !== "A") {
-    card.tabIndex = 0;
-    card.setAttribute("role", "link");
-    card.setAttribute(
-      "aria-label",
-      `${book.title}, ${book.author}, ${book.genre}. Avaa kirjan tiedot.`,
-    );
+  const genres = [...new Set(books.map((book) => book.genre))];
+  const filters = [{ value: "all", label: "Kaikki" }].concat(
+    genres.map((genre) => ({ value: genre, label: genre })),
+  );
+
+  catalogFilters.replaceChildren(
+    ...filters.map((filter) => {
+      const count =
+        filter.value === "all"
+          ? books.length
+          : books.filter((book) => book.genre === filter.value).length;
+      const button = document.createElement("button");
+      const badge = document.createElement("span");
+      button.className = "catalog-filter";
+      button.type = "button";
+      button.dataset.categoryFilter = filter.value;
+      button.setAttribute("aria-pressed", "false");
+      button.append(document.createTextNode(`${filter.label} `));
+      badge.textContent = count;
+      button.append(badge);
+      return button;
+    }),
+  );
+
+  catalogGrid.replaceChildren(
+    ...books.map((book) => createBookCard(book, true)),
+  );
+  applyCatalogFilter(activeCategory);
+}
+
+function applyCatalogFilter(category) {
+  if (!catalogGrid || !catalogFilters) {
+    return;
   }
+
+  activeCategory = category;
+  let visibleCount = 0;
+
+  catalogFilters.querySelectorAll("[data-category-filter]").forEach((button) => {
+    const isActive = button.dataset.categoryFilter === category;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+  });
+
+  catalogGrid.querySelectorAll(".catalog-book").forEach((book) => {
+    const isVisible =
+      category === "all" || book.dataset.category === category;
+    book.hidden = !isVisible;
+    visibleCount += Number(isVisible);
+  });
+
+  if (catalogCount) {
+    catalogCount.textContent =
+      category === "all"
+        ? `${visibleCount} kirjaa kokoelmassa`
+        : `Näytetään ${visibleCount} ${visibleCount === 1 ? "kirja" : "kirjaa"}`;
+  }
+
+  if (catalogEmpty) {
+    catalogEmpty.hidden = visibleCount > 0;
+  }
+}
+
+function renderShowcase() {
+  const showcase = document.getElementById("catalog-showcase");
+  if (!showcase) {
+    return;
+  }
+
+  const classes = [
+    "showcase-cover-back",
+    "showcase-cover-front",
+    "showcase-cover-side",
+  ];
+  const images = books.filter((book) => book.image).slice(0, classes.length);
+  showcase.replaceChildren(
+    ...images.map((book, index) => {
+      const image = document.createElement("img");
+      image.className = `showcase-cover ${classes[index]}`;
+      image.src = book.image;
+      image.alt = "";
+      return image;
+    }),
+  );
 }
 
 function renderBookDetail() {
   const bookId = new URLSearchParams(window.location.search).get("id");
-  const book = books.find((item) => item.id === bookId);
+  const book = books.find((item) => String(item.id) === bookId);
   const notFound = document.getElementById("book-not-found");
   const backLink = document.getElementById("book-back-link");
-  const referrer = document.referrer;
 
-  if (referrer) {
+  if (document.referrer && backLink) {
     try {
-      const previousPage = new URL(referrer);
+      const previousPage = new URL(document.referrer);
       if (previousPage.origin === window.location.origin) {
         backLink.href = previousPage.href;
       }
@@ -263,13 +194,20 @@ function renderBookDetail() {
   }
 
   if (!book) {
-    notFound.hidden = false;
+    if (notFound) {
+      notFound.hidden = false;
+    }
     return;
   }
 
+  const image = document.getElementById("book-detail-image");
+  image.hidden = !book.image;
+  if (book.image) {
+    image.src = book.image;
+    image.alt = `${book.title} -kirjan kansi`;
+  }
+
   document.title = `${book.title} – Posionmäen kirjasto`;
-  document.getElementById("book-detail-image").src = book.image;
-  document.getElementById("book-detail-image").alt = `${book.title} -kirjan kansi`;
   document.getElementById("book-detail-title").textContent = book.title;
   document.getElementById("book-detail-author").textContent = book.author;
   document.getElementById("book-detail-genre").textContent = book.genre;
@@ -282,77 +220,6 @@ function renderBookDetail() {
   }
   detail.hidden = false;
 }
-
-if (detail) {
-  renderBookDetail();
-}
-
-document.querySelectorAll(".book[data-book-id]").forEach(setupBookCard);
-
-const catalogFilters = document.querySelectorAll("[data-category-filter]");
-const catalogBooks = document.querySelectorAll(".catalog-book[data-category]");
-const catalogCount = document.getElementById("catalog-count");
-const catalogEmpty = document.getElementById("catalog-empty");
-
-catalogFilters.forEach((button) => {
-  button.addEventListener("click", () => {
-    const category = button.dataset.categoryFilter;
-    let visibleCount = 0;
-
-    catalogFilters.forEach((filter) => {
-      const isActive = filter === button;
-      filter.classList.toggle("is-active", isActive);
-      filter.setAttribute("aria-pressed", String(isActive));
-    });
-
-    catalogBooks.forEach((book) => {
-      const isVisible = category === "all" || book.dataset.category === category;
-      book.hidden = !isVisible;
-      visibleCount += Number(isVisible);
-    });
-
-    if (catalogCount) {
-      catalogCount.textContent = `Näytetään ${visibleCount} ${
-        visibleCount === 1 ? "kirja" : "kirjaa"
-      }`;
-    }
-
-    if (catalogEmpty) {
-      catalogEmpty.hidden = visibleCount > 0;
-    }
-  });
-});
-
-document.addEventListener("click", (event) => {
-  const card = event.target.closest("[data-book-id]");
-
-  if (card && card.tagName !== "A") {
-    const book = books.find((item) => item.id === card.dataset.bookId);
-    if (book) {
-      openBook(book);
-    }
-  }
-
-  if (form && !form.contains(event.target)) {
-    closeSuggestions();
-  }
-});
-
-document.addEventListener("keydown", (event) => {
-  const card = event.target.closest(".book[data-book-id], .search-result[data-book-id]");
-
-  if (
-    card &&
-    card.tagName !== "A" &&
-    (event.key === "Enter" || event.key === " ")
-  ) {
-    event.preventDefault();
-    const book = books.find((item) => item.id === card.dataset.bookId);
-    if (book) {
-      openBook(book);
-    }
-  }
-});
 
 function normalize(value) {
   return value
@@ -368,7 +235,6 @@ function getBookFields(book) {
 
 function findBooks(query) {
   const searchTerm = normalize(query);
-
   return books.filter((book) =>
     getBookFields(book).some((field) => normalize(field).includes(searchTerm)),
   );
@@ -385,11 +251,8 @@ function closeSuggestions() {
   activeSuggestion = -1;
 }
 
-let activeSuggestion = -1;
-
 function setActiveSuggestion(index) {
   const options = suggestions.querySelectorAll('[role="option"]');
-
   if (!options.length) {
     return;
   }
@@ -398,7 +261,6 @@ function setActiveSuggestion(index) {
   options.forEach((option, optionIndex) => {
     const isActive = optionIndex === activeSuggestion;
     option.setAttribute("aria-selected", String(isActive));
-
     if (isActive) {
       input.setAttribute("aria-activedescendant", option.id);
       option.scrollIntoView({ block: "nearest" });
@@ -407,7 +269,7 @@ function setActiveSuggestion(index) {
 }
 
 function renderSuggestions(matches) {
-  suggestions.textContent = "";
+  suggestions.replaceChildren();
   activeSuggestion = -1;
 
   matches.slice(0, 6).forEach((book, index) => {
@@ -417,7 +279,7 @@ function renderSuggestions(matches) {
 
     option.className = "search-suggestion";
     option.id = `search-suggestion-${index}`;
-    option.dataset.bookId = book.id;
+    option.dataset.bookId = String(book.id);
     option.setAttribute("role", "option");
     option.setAttribute("aria-selected", "false");
     title.textContent = book.title;
@@ -433,24 +295,22 @@ function renderSuggestions(matches) {
 }
 
 function renderResults(matches) {
-  results.textContent = "";
+  results.replaceChildren();
 
   matches.forEach((book) => {
-    const article = document.createElement("article");
+    const result = document.createElement("a");
     const title = document.createElement("h2");
     const details = document.createElement("p");
 
-    article.className = "search-result";
-    article.dataset.bookId = book.id;
-    article.tabIndex = 0;
-    article.setAttribute("role", "link");
-    article.setAttribute("aria-label", `${book.title}. Avaa kirjan tiedot.`);
+    result.className = "search-result";
+    result.dataset.bookId = String(book.id);
+    result.href = `kirja.html?id=${encodeURIComponent(book.id)}`;
     title.textContent = book.title;
     details.textContent = [book.author, book.genre]
       .filter(Boolean)
       .join(" · ");
-    article.append(title, details);
-    results.append(article);
+    result.append(title, details);
+    results.append(result);
   });
 
   results.hidden = matches.length === 0;
@@ -458,7 +318,6 @@ function renderResults(matches) {
 
 function submitSearch() {
   const query = input.value.trim();
-
   closeSuggestions();
   renderResults([]);
 
@@ -476,9 +335,120 @@ function submitSearch() {
     : "Hakusanalla ei löytynyt kirjoja.";
 }
 
-function selectBook(book) {
-  openBook(book);
+async function loadCart() {
+  const response = await fetch("kori.php");
+  if (!response.ok) {
+    throw new Error(`Ostoskorin lataus epäonnistui (${response.status}).`);
+  }
+  return response.json();
 }
+
+function renderCart(cart) {
+  if (!cart.loggedIn) {
+    if (cartMessage) {
+      cartMessage.textContent = "Kirjaudu sisään nähdäksesi ostoskorisi.";
+    }
+    if (cartEmpty) {
+      cartEmpty.hidden = false;
+      cartEmpty.textContent = "Ostoskorin näkeminen vaatii kirjautumisen. ";
+      const loginLink = document.createElement("a");
+      loginLink.href = "kirjaudu.html";
+      loginLink.textContent = "Kirjaudu sisään";
+      cartEmpty.append(loginLink);
+    }
+    return;
+  }
+
+  document.querySelectorAll(".cart-link").forEach((link) => {
+    link.hidden = false;
+  });
+  document.querySelectorAll("[data-cart-count]").forEach((count) => {
+    count.textContent = cart.count;
+  });
+
+  if (!reservedBooks) {
+    return;
+  }
+
+  cartMessage.textContent = `Korissa ${cart.count} ${
+    cart.count === 1 ? "kirja" : "kirjaa"
+  }.`;
+  cartEmpty.hidden = cart.count > 0;
+  reservedBooks.replaceChildren(
+    ...cart.books.map((book) => createBookCard(book, true)),
+  );
+}
+
+async function initializeBooks() {
+  const response = await fetch("kirjat.php");
+  if (!response.ok) {
+    throw new Error(`Kirjojen lataus epäonnistui (${response.status}).`);
+  }
+
+  books = await response.json();
+  if (!Array.isArray(books)) {
+    throw new Error("Kirjapalvelin palautti virheellisen vastauksen.");
+  }
+
+  renderFeaturedBooks();
+  renderCatalog();
+  renderShowcase();
+  if (detail) {
+    renderBookDetail();
+  }
+}
+
+initializeBooks().catch((error) => {
+  console.error(error);
+  if (catalogCount) {
+    catalogCount.textContent = "Kirjojen lataaminen epäonnistui.";
+  }
+  if (status) {
+    status.textContent = "Kirjojen lataaminen epäonnistui.";
+  }
+  const notFound = document.getElementById("book-not-found");
+  if (notFound) {
+    notFound.textContent = "Kirjan tietojen lataaminen epäonnistui.";
+    notFound.hidden = false;
+  }
+});
+
+loadCart()
+  .then(renderCart)
+  .catch((error) => {
+    console.error(error);
+    if (cartMessage) {
+      cartMessage.textContent =
+        "Ostoskorin lataus epäonnistui. Yritä myöhemmin uudelleen.";
+    }
+  });
+
+if (catalogFilters) {
+  catalogFilters.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-category-filter]");
+    if (button) {
+      applyCatalogFilter(button.dataset.categoryFilter);
+    }
+  });
+}
+
+if (suggestions) {
+  suggestions.addEventListener("click", (event) => {
+    const option = event.target.closest("[data-book-id]");
+    const book = books.find(
+      (item) => String(item.id) === option?.dataset.bookId,
+    );
+    if (book) {
+      openBook(book);
+    }
+  });
+}
+
+document.addEventListener("click", (event) => {
+  if (form && !form.contains(event.target)) {
+    closeSuggestions();
+  }
+});
 
 if (form && input && suggestions && status && results) {
   input.addEventListener("input", () => {
@@ -520,9 +490,11 @@ if (form && input && suggestions && status && results) {
       const option = suggestions.querySelectorAll('[role="option"]')[
         activeSuggestion
       ];
-      const book = books.find((item) => item.id === option.dataset.bookId);
+      const book = books.find(
+        (item) => String(item.id) === option.dataset.bookId,
+      );
       if (book) {
-        selectBook(book);
+        openBook(book);
       }
     } else if (event.key === "Escape") {
       closeSuggestions();

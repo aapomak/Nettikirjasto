@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/database.php';
+
 session_start();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -42,16 +44,7 @@ if (!hash_equals($password, $passwordConfirm)) {
 }
 
 try {
-    $pdo = new PDO(
-        'mysql:host=db;dbname=Nettikirjasto_Tietokanta;charset=utf8mb4',
-        'user1',
-        'pass',
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]
-    );
+    $pdo = getDatabaseConnection();
 
     $pdo->exec(
         'CREATE TABLE IF NOT EXISTS kayttajat (
