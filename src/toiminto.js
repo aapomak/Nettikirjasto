@@ -137,6 +137,86 @@ const suggestions = document.getElementById("search-suggestions");
 const status = document.getElementById("search-status");
 const results = document.getElementById("search-results");
 const detail = document.getElementById("book-detail");
+const reservationBookId = document.getElementById("reservation-book-id");
+const reservedBooks = document.getElementById("reserved-books");
+const cartMessage = document.getElementById("cart-message");
+const cartEmpty = document.getElementById("cart-empty");
+
+async function loadCart() {
+  const response = await fetch("kori.php");
+
+  if (!response.ok) {
+    throw new Error(`Ostoskorin lataus epäonnistui (${response.status}).`);
+  }
+
+  return response.json();
+}
+
+loadCart()
+  .then((cart) => {
+    if (!cart.loggedIn) {
+      if (cartMessage) {
+        cartMessage.textContent = "Kirjaudu sisään nähdäksesi ostoskorisi.";
+      }
+      if (cartEmpty) {
+        cartEmpty.hidden = false;
+        cartEmpty.textContent = "Ostoskorin näkeminen vaatii kirjautumisen. ";
+        const loginLink = document.createElement("a");
+        loginLink.href = "kirjaudu.html";
+        loginLink.textContent = "Kirjaudu sisään";
+        cartEmpty.append(loginLink);
+      }
+      return;
+    }
+
+    document.querySelectorAll(".cart-link").forEach((link) => {
+      link.hidden = false;
+    });
+    document.querySelectorAll("[data-cart-count]").forEach((count) => {
+      count.textContent = cart.count;
+    });
+
+    if (!reservedBooks) {
+      return;
+    }
+
+    cartMessage.textContent = `Korissa ${cart.count} ${
+      cart.count === 1 ? "kirja" : "kirjaa"
+    }.`;
+    cartEmpty.hidden = cart.count > 0;
+
+    cart.bookIds.forEach((bookId) => {
+      const book = books.find((item) => item.id === bookId);
+      if (!book) {
+        return;
+      }
+
+      const card = document.createElement("a");
+      const image = document.createElement("img");
+      const info = document.createElement("div");
+      const title = document.createElement("h2");
+      const author = document.createElement("p");
+
+      card.className = "book catalog-book";
+      card.href = `kirja.html?id=${encodeURIComponent(book.id)}`;
+      image.className = "book-cover";
+      image.src = book.image;
+      image.alt = `${book.title} -kirjan kansi`;
+      image.loading = "lazy";
+      info.className = "catalog-book-info";
+      title.textContent = book.title;
+      author.textContent = book.author;
+      info.append(title, author);
+      card.append(image, info);
+      reservedBooks.append(card);
+    });
+  })
+  .catch((error) => {
+    console.error(error);
+    if (cartMessage) {
+      cartMessage.textContent = "Ostoskorin lataus epäonnistui. Yritä myöhemmin uudelleen.";
+    }
+  });
 
 function openBook(book) {
   window.location.href = `kirja.html?id=${encodeURIComponent(book.id)}`;
@@ -197,6 +277,9 @@ function renderBookDetail() {
     book.description;
   document.getElementById("book-detail-quantity").textContent =
     `Kirjastossa: ${book.quantity} kpl`;
+  if (reservationBookId) {
+    reservationBookId.value = book.id;
+  }
   detail.hidden = false;
 }
 

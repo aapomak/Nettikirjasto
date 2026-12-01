@@ -44,6 +44,9 @@ $username = $loggedIn ? $_SESSION['username'] : '';
         </div>
         <nav aria-label="Sivuston osiot">
           <a href="kirjasto.html">Kirjat ja aineistot</a>
+          <a class="cart-link" href="varatut.html" hidden>
+            Ostoskori <span class="cart-count" data-cart-count>0</span>
+          </a>
         </nav>
       </div>
     </header>

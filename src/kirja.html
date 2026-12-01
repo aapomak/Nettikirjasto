@@ -21,6 +21,9 @@
         </div>
         <nav aria-label="Sivuston osiot">
           <a href="index.php">Etusivu</a>
+          <a class="cart-link" href="varatut.html" hidden>
+            Ostoskori <span class="cart-count" data-cart-count>0</span>
+          </a>
         </nav>
       </div>
     </header>
@@ -42,7 +45,10 @@
               <p class="book-quantity" id="book-detail-quantity"></p>
               <p class="book-detail-author" id="book-detail-author"></p>
               <p id="book-detail-description"></p>
-              <button id="reserve-button" type="submit">Varaa</button>
+              <form action="varaa.php" method="POST">
+                <input id="reservation-book-id" name="book_id" type="hidden" />
+                <button id="reserve-button" type="submit">Varaa</button>
+              </form>
             </div>
           </article>
         </div>
