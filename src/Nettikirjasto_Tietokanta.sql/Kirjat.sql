@@ -57,6 +57,7 @@ INSERT INTO `Kirjat` (`Nimi`, `Genre`, `Kirjailija`, `id`, `Maara`, `Kuva`, `Kuv
 ('Harakan Elämä 2', 'Elämäkerta', 'Kaisa Heikkinen', 13, 3, 'kuvat/Harakan_elämä.jpg', 'Harakan elämä jatkuu uusien muistojen ja käänteiden parissa tässä tarinan toisessa osassa.'),
 ('Työttömät Valorant Pelaajat', 'Tietokirja', 'Emil Haatainen', 14, 3, NULL, 'Tietokirja työttömistä Valorant-pelaajista.'),
 ('The Steppe', 'Elämäkerta', 'Emil Haatainen', 15, 3, 'kuvat/thesteppe.jpg', 'Elämäkerrallinen kertomus, jonka tapahtumat sijoittuvat aroille.');
+('Minun Taistoni', 'Historia', 'Adolf Hitler', 16, 3, 'kuvat/minuntaistoni.jpg', 'Adolf Hitlerin omaelämäkerrallinen teos, jossa hän kuvaa elämäänsä ja poliittisia näkemyksiään.');
 
 --
 -- Indexes for dumped tables
