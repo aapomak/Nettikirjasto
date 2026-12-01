@@ -374,9 +374,76 @@ function renderCart(cart) {
     cart.count === 1 ? "kirja" : "kirjaa"
   }.`;
   cartEmpty.hidden = cart.count > 0;
-  reservedBooks.replaceChildren(
-    ...cart.books.map((book) => createBookCard(book, true)),
-  );
+  reservedBooks.replaceChildren(...cart.books.map(createReservedBookCard));
+}
+
+function createReservedBookCard(book) {
+  const card = document.createElement("article");
+  card.className = "book catalog-book reserved-book";
+
+  if (book.image) {
+    const image = document.createElement("img");
+    image.className = "book-cover";
+    image.src = book.image;
+    image.alt = `${book.title} -kirjan kansi`;
+    image.loading = "lazy";
+    card.append(image);
+  } else {
+    const coverPlaceholder = document.createElement("div");
+    coverPlaceholder.className = "book-cover";
+    coverPlaceholder.setAttribute("aria-hidden", "true");
+    card.append(coverPlaceholder);
+  }
+
+  const info = document.createElement("div");
+  const genre = document.createElement("span");
+  const title = document.createElement("h3");
+  const quantity = document.createElement("p");
+  const author = document.createElement("p");
+  const removeButton = document.createElement("button");
+
+  info.className = "catalog-book-info";
+  genre.className = "book-category";
+  genre.textContent = book.genre;
+  title.textContent = book.title;
+  quantity.className = "book-quantity";
+  quantity.textContent = `Kirjastossa: ${book.quantity} kpl`;
+  author.textContent = book.author;
+  info.append(genre, title, quantity, author);
+
+  removeButton.className = "cart-remove-button";
+  removeButton.type = "button";
+  removeButton.dataset.removeBook = String(book.id);
+  removeButton.setAttribute("aria-label", `Poista ${book.title} ostoskorista`);
+  removeButton.textContent = "Poista";
+
+  card.append(info, removeButton);
+  return card;
+}
+
+async function removeBookFromCart(bookId, button) {
+  button.disabled = true;
+
+  try {
+    const response = await fetch("kori.php", {
+      method: "POST",
+      body: new URLSearchParams({
+        action: "remove",
+        book_id: bookId,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Kirjan poistaminen epäonnistui (${response.status}).`);
+    }
+
+    renderCart(await response.json());
+  } catch (error) {
+    console.error(error);
+    button.disabled = false;
+    cartMessage.textContent =
+      "Kirjan poistaminen epäonnistui. Yritä myöhemmin uudelleen.";
+  }
 }
 
 async function initializeBooks() {
@@ -422,6 +489,15 @@ loadCart()
         "Ostoskorin lataus epäonnistui. Yritä myöhemmin uudelleen.";
     }
   });
+
+if (reservedBooks) {
+  reservedBooks.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-remove-book]");
+    if (button) {
+      removeBookFromCart(button.dataset.removeBook, button);
+    }
+  });
+}
 
 if (catalogFilters) {
   catalogFilters.addEventListener("click", (event) => {
