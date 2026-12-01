@@ -15,7 +15,7 @@ $username = $loggedIn ? $_SESSION['username'] : '';
       content="Posionmäen kirjaston verkkokirjasto – löydä luettavaa ja tutustu kirjaston palveluihin."
     />
     <title>Posionmäen kirjasto – Nettikirjasto</title>
-    <script src="toiminto.js" defer></script>
+    <script src="toiminto.js?v=3" defer></script>
   </head>
   <body>
     <div class="topline">

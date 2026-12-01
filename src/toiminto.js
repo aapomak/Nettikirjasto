@@ -380,7 +380,7 @@ function renderCart(cart) {
 }
 
 async function initializeBooks() {
-  const response = await fetch("kirjat.php");
+  const response = await fetch("kirjat.php", { cache: "no-store" });
   if (!response.ok) {
     throw new Error(`Kirjojen lataus epäonnistui (${response.status}).`);
   }
