@@ -43,3 +43,15 @@ Niko: tekee sen kirjoja
 Samu: jatkaa kirjaston tekoa ylipäätään
 
 Aapo: pummii kotona eli ens viikolla tekee kaiken työn
+
+#############################
+
+Päivä 8
+
+Niko: nikoilee
+
+Samu: Varaus järjestelmä
+
+Aapo: Database yhdistys ja kirja/määrä database
+
+#############################
