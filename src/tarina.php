@@ -6,19 +6,19 @@ session_start();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate');
 
-if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'POST'], true)) {
+if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
     http_response_code(405);
-    echo json_encode(['error' => 'Virheellinen pyyntötapa.']);
+    echo json_encode(['error' => 'Tarinaa voidaan vain lukea.']);
     exit;
 }
 
 if (!isset($_SESSION['user_id'])) {
     http_response_code(401);
-    echo json_encode(['error' => 'Kirjaudu sisään lukeaksesi tai muokataksesi tarinaa.']);
+    echo json_encode(['error' => 'Kirjaudu sisään lukeaksesi tarinaa.']);
     exit;
 }
 
-$submittedBookId = $_GET['book_id'] ?? ($_POST['book_id'] ?? null);
+$submittedBookId = $_GET['book_id'] ?? null;
 $bookId = is_string($submittedBookId)
     ? filter_var($submittedBookId, FILTER_VALIDATE_INT)
     : false;

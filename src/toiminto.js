@@ -220,13 +220,29 @@ function renderBookDetail() {
     reservationBookId.value = book.id;
   }
   detail.hidden = false;
-  loadReservedStory(book.id);
+  const isReadMode = new URLSearchParams(window.location.search).get("read") === "1";
+  const reservationForm = document.getElementById("reservation-form");
+  if (isReadMode) {
+    if (reservationForm) {
+      reservationForm.remove();
+    }
+    loadReservedStory(book.id);
+  } else {
+    document.getElementById("book-story").hidden = true;
+    if (reservationForm) {
+      reservationForm.hidden = false;
+    }
+  }
 }
 
 async function loadReservedStory(bookId) {
   const storySection = document.getElementById("book-story");
   const storyText = document.getElementById("book-story-text");
-  if (!storySection || !storyText) {
+  const pagination = document.getElementById("story-pagination");
+  const previousButton = document.getElementById("story-prev");
+  const nextButton = document.getElementById("story-next");
+  const pageStatus = document.getElementById("story-page-status");
+  if (!storySection || !storyText || !pagination) {
     return;
   }
 
@@ -240,7 +256,45 @@ async function loadReservedStory(bookId) {
       throw new Error(`Tarinan lataus epäonnistui (${response.status}).`);
     }
     const data = await response.json();
-    storyText.textContent = data.story || "";
+    const story = (data.story || "").trim();
+    const words = story ? story.split(/\s+/) : [];
+    const wordsPerPage = 300;
+    const pages = [];
+
+    for (let index = 0; index < words.length; index += wordsPerPage) {
+      pages.push(words.slice(index, index + wordsPerPage).join(" "));
+    }
+
+    if (pages.length === 0) {
+      storyText.textContent = "";
+      pagination.hidden = true;
+      storySection.hidden = false;
+      return;
+    }
+
+    let currentPage = 0;
+    const renderPage = () => {
+      storyText.textContent = pages[currentPage];
+      pageStatus.textContent = `Sivu ${currentPage + 1} / ${pages.length}`;
+      previousButton.disabled = currentPage === 0;
+      nextButton.disabled = currentPage === pages.length - 1;
+      pagination.hidden = pages.length === 1;
+    };
+
+    previousButton.onclick = () => {
+      if (currentPage > 0) {
+        currentPage -= 1;
+        renderPage();
+      }
+    };
+    nextButton.onclick = () => {
+      if (currentPage < pages.length - 1) {
+        currentPage += 1;
+        renderPage();
+      }
+    };
+
+    renderPage();
     storySection.hidden = false;
   } catch (error) {
     console.error(error);
@@ -428,11 +482,8 @@ function createReservedBookCard(book) {
   const title = document.createElement("h3");
   const quantity = document.createElement("p");
   const author = document.createElement("p");
-  const storyEditor = document.createElement("div");
-  const storyLabel = document.createElement("label");
-  const storyTextarea = document.createElement("textarea");
-  const storyStatus = document.createElement("p");
-  const saveButton = document.createElement("button");
+  const actions = document.createElement("div");
+  const readButton = document.createElement("a");
   const removeButton = document.createElement("button");
 
   info.className = "catalog-book-info";
@@ -444,19 +495,10 @@ function createReservedBookCard(book) {
   author.textContent = book.author;
   info.append(genre, title, quantity, author);
 
-  storyEditor.className = "reserved-story-editor";
-  storyLabel.htmlFor = `story-${book.id}`;
-  storyLabel.textContent = "Kirjan tarina";
-  storyTextarea.id = `story-${book.id}`;
-  storyTextarea.dataset.storyBook = String(book.id);
-  storyTextarea.placeholder = "Kirjoita tähän varatun kirjan tarina...";
-  storyStatus.className = "reserved-story-status";
-  storyStatus.setAttribute("aria-live", "polite");
-  saveButton.className = "cart-remove-button";
-  saveButton.type = "button";
-  saveButton.dataset.saveStory = String(book.id);
-  saveButton.textContent = "Tallenna tarina";
-  storyEditor.append(storyLabel, storyTextarea, saveButton, storyStatus);
+  actions.className = "reserved-book-actions";
+  readButton.className = "cart-read-button";
+  readButton.href = `kirja.html?id=${encodeURIComponent(book.id)}&read=1#book-story`;
+  readButton.textContent = "Lue kirja";
 
   removeButton.className = "cart-remove-button";
   removeButton.type = "button";
@@ -464,8 +506,8 @@ function createReservedBookCard(book) {
   removeButton.setAttribute("aria-label", `Poista ${book.title} ostoskorista`);
   removeButton.textContent = "Poista";
 
-  card.append(info, storyEditor, removeButton);
-  loadReservedStoryEditor(book.id, storyTextarea, storyStatus);
+  actions.append(readButton, removeButton);
+  card.append(info, actions);
   return card;
 }
 
@@ -594,12 +636,6 @@ loadCart()
 
 if (reservedBooks) {
   reservedBooks.addEventListener("click", (event) => {
-    const saveButton = event.target.closest("[data-save-story]");
-    if (saveButton) {
-      saveReservedStory(saveButton.dataset.saveStory, saveButton);
-      return;
-    }
-
     const button = event.target.closest("[data-remove-book]");
     if (button) {
       removeBookFromCart(button.dataset.removeBook, button);
