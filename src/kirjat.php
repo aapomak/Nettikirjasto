@@ -1,8 +1,14 @@
 <?php
 require_once __DIR__ . '/database.php';
 
+session_start();
+if (!isset($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate');
+header('X-CSRF-Token: ' . $_SESSION['csrf_token']);
 
 try {
     echo json_encode(

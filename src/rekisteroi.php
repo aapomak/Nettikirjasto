@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/auth.php';
 
 session_start();
 
@@ -43,21 +44,17 @@ if (!hash_equals($password, $passwordConfirm)) {
     exit;
 }
 
+if (
+    strcasecmp($username, getAdminCredentials()['username']) === 0
+    || strcasecmp($email, getAdminCredentials()['email']) === 0
+) {
+    header('Location: rekisteröityminen.html?virhe=5');
+    exit;
+}
+
 try {
     $pdo = getDatabaseConnection();
-
-    $pdo->exec(
-        'CREATE TABLE IF NOT EXISTS kayttajat (
-            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-            username VARCHAR(50) NOT NULL,
-            email VARCHAR(255) NOT NULL,
-            password VARCHAR(255) NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY (id),
-            UNIQUE KEY unique_username (username),
-            UNIQUE KEY unique_email (email)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
-    );
+    ensureUserTable($pdo);
 
     $stmt = $pdo->prepare(
         'SELECT id FROM kayttajat

@@ -1,6 +1,7 @@
 let books = [];
 let activeSuggestion = -1;
 let activeCategory = "all";
+let csrfToken = "";
 
 const form = document.getElementById("book-search-form");
 const input = document.getElementById("book-search");
@@ -369,6 +370,8 @@ async function loadCart() {
 }
 
 function renderCart(cart) {
+  csrfToken = cart.csrfToken || csrfToken;
+
   if (!cart.loggedIn) {
     if (cartMessage) {
       cartMessage.textContent = "Kirjaudu sisään nähdäksesi ostoskorisi.";
@@ -496,6 +499,7 @@ async function saveReservedStory(bookId, button) {
       body: new URLSearchParams({
         book_id: bookId,
         story: textarea.value,
+        csrf_token: csrfToken,
       }),
     });
     if (!response.ok) {
@@ -522,6 +526,7 @@ async function removeBookFromCart(bookId, button) {
       body: new URLSearchParams({
         action: "remove",
         book_id: bookId,
+        csrf_token: csrfToken,
       }),
     });
 
@@ -544,6 +549,7 @@ async function initializeBooks() {
     throw new Error(`Kirjojen lataus epäonnistui (${response.status}).`);
   }
 
+  csrfToken = response.headers.get("X-CSRF-Token") || "";
   books = await response.json();
   if (!Array.isArray(books)) {
     throw new Error("Kirjapalvelin palautti virheellisen vastauksen.");
@@ -554,6 +560,10 @@ async function initializeBooks() {
   renderShowcase();
   if (detail) {
     renderBookDetail();
+  }
+  const csrfInput = document.getElementById("reservation-csrf-token");
+  if (csrfInput) {
+    csrfInput.value = csrfToken;
   }
 }
 

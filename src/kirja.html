@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="style.css" />
     <title>Kirjan tiedot – Posionmäen kirjasto</title>
-    <script src="toiminto.js?v=3" defer></script>
+    <script src="toiminto.js?v=4" defer></script>
   </head>
   <body>
     <div class="topline">Tervetuloa lukemisen äärelle</div>
@@ -51,6 +51,7 @@
               </section>
               <form action="varaa.php" method="POST">
                 <input id="reservation-book-id" name="book_id" type="hidden" />
+                <input id="reservation-csrf-token" name="csrf_token" type="hidden" />
                 <button id="reserve-button" type="submit">Varaa</button>
               </form>
             </div>

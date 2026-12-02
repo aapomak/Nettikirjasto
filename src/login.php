@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/database.php';
+require_once __DIR__ . '/auth.php';
 
 session_start();
 
@@ -18,6 +19,17 @@ if ($username === '' || $email === '' || $password === '') {
 }
 
 try {
+    if (isAdminLogin($username, $email, $password)) {
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = 0;
+        $_SESSION['username'] = $username;
+        $_SESSION['email'] = $email;
+        $_SESSION['is_admin'] = true;
+
+        header('Location: admin.php');
+        exit;
+    }
+
     $pdo = getDatabaseConnection();
 
     $stmt = $pdo->prepare(
@@ -37,6 +49,7 @@ try {
         $_SESSION['user_id'] = (int) $user['id'];
         $_SESSION['username'] = $user['username'];
         $_SESSION['email'] = $user['email'];
+        $_SESSION['is_admin'] = false;
 
         header('Location: index.php');
         exit;

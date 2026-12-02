@@ -15,7 +15,7 @@ $username = $loggedIn ? $_SESSION['username'] : '';
       content="Posionmäen kirjaston verkkokirjasto – löydä luettavaa ja tutustu kirjaston palveluihin."
     />
     <title>Posionmäen kirjasto – Nettikirjasto</title>
-    <script src="toiminto.js?v=3" defer></script>
+    <script src="toiminto.js?v=4" defer></script>
   </head>
   <body>
     <div class="topline">
@@ -23,6 +23,9 @@ $username = $loggedIn ? $_SESSION['username'] : '';
         <div class="account-status" aria-live="polite">
           <?php if ($loggedIn): ?>
             Kirjautunut tilillä: <strong><?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?></strong>
+            <?php if (!empty($_SESSION['is_admin'])): ?>
+              · <a href="admin.php">Admin-paneeli</a>
+            <?php endif; ?>
             · <a href="logout.php">Kirjaudu ulos</a>
           <?php else: ?>
             <a href="kirjaudu.html">Kirjaudu sisään</a>

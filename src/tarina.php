@@ -29,17 +29,39 @@ if ($bookId === false || $bookId < 1) {
     exit;
 }
 
-$cart = $_SESSION['cart'] ?? [];
-if (!is_array($cart) || !in_array((int) $bookId, array_map('intval', $cart), true)) {
+$pdo = getDatabaseConnection();
+ensureReservationTable($pdo);
+$reservation = $pdo->prepare(
+    "SELECT id FROM varaukset
+     WHERE user_id = :user_id AND book_id = :book_id AND status = 'varattu'
+     LIMIT 1"
+);
+$reservation->execute([
+    'user_id' => (int) $_SESSION['user_id'],
+    'book_id' => (int) $bookId,
+]);
+
+if (!$reservation->fetch()) {
     http_response_code(403);
     echo json_encode(['error' => 'Kirja ei ole ostoskorissasi.']);
     exit;
 }
 
-$storyDirectory = __DIR__ . '/tarinat';
+$storyDirectory = __DIR__ . '/Tarinat';
 $storyFile = $storyDirectory . '/' . (int) $bookId . '.txt';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $csrfToken = $_POST['csrf_token'] ?? '';
+    if (
+        !is_string($csrfToken)
+        || empty($_SESSION['csrf_token'])
+        || !hash_equals($_SESSION['csrf_token'], $csrfToken)
+    ) {
+        http_response_code(403);
+        echo json_encode(['error' => 'Pyyntöä ei voitu vahvistaa. Päivitä sivu ja yritä uudelleen.']);
+        exit;
+    }
+
     $story = $_POST['story'] ?? '';
     if (!is_string($story)) {
         http_response_code(400);
