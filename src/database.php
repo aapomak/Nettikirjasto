@@ -15,6 +15,7 @@ function getDatabaseConnection(): PDO
                 PDO::ATTR_EMULATE_PREPARES => false,
             ]
         );
+        $pdo->exec('SET NAMES utf8mb4');
     }
 
     return $pdo;

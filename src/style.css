@@ -848,6 +848,50 @@ h1 {
   transform: none;
 }
 
+.reserved-story-editor {
+  width: calc(100% - 16px);
+  margin: 0 8px 8px;
+}
+
+.reserved-story-editor label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.reserved-story-editor textarea {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+}
+
+.reserved-story-editor textarea:focus {
+  border-color: var(--orange);
+  outline: 3px solid rgb(191 113 73 / 15%);
+}
+
+.reserved-story-status {
+  min-height: 18px;
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.book-story {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  white-space: pre-wrap;
+}
+
 .cart-remove-button {
   align-self: flex-start;
   min-height: 38px;
