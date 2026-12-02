@@ -54,7 +54,8 @@
                   <button type="button" id="story-next" class="story-page-button">Seuraava sivu</button>
                 </nav>
               </section>
-              <form id="reservation-form" action="varaa.php" method="POST">
+              <form id="reservation-form" action="kori.php" method="POST">
+                <input name="action" type="hidden" value="reserve" />
                 <input id="reservation-book-id" name="book_id" type="hidden" />
                 <input id="reservation-csrf-token" name="csrf_token" type="hidden" />
                 <button id="reserve-button" type="submit">Varaa</button>

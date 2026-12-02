@@ -2,11 +2,9 @@
 require_once __DIR__ . '/database.php';
 
 session_start();
+ensureCsrfToken();
 
 header('Content-Type: application/json; charset=utf-8');
-if (!isset($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
 
 if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'POST'], true)) {
     http_response_code(405);
@@ -71,13 +69,42 @@ try {
             ? filter_var($submittedBookId, FILTER_VALIDATE_INT)
             : false;
 
-        if (!in_array($action, ['remove', 'checkout'], true)) {
+        if (!in_array($action, ['reserve', 'remove', 'checkout'], true)) {
             http_response_code(400);
             echo json_encode(['error' => 'Virheellinen ostoskoripyyntö.']);
             exit;
         }
 
-        if ($action === 'remove') {
+        if ($action === 'reserve') {
+            if ($bookId === false || $bookId < 1) {
+                http_response_code(400);
+                exit('Virheellinen kirja.');
+            }
+
+            $stmt = $pdo->prepare('SELECT Maara FROM Kirjat WHERE id = :id');
+            $stmt->execute(['id' => $bookId]);
+            $book = $stmt->fetch();
+            if (!$book) {
+                http_response_code(404);
+                exit('Kirjaa ei löytynyt.');
+            }
+            if ((int) $book['Maara'] < 1) {
+                http_response_code(409);
+                exit('Kirjaa ei ole saatavilla.');
+            }
+
+            $stmt = $pdo->prepare(
+                "INSERT INTO varaukset (user_id, book_id, status)
+                 VALUES (:user_id, :book_id, 'varattu')
+                 ON DUPLICATE KEY UPDATE status = 'varattu', created_at = CURRENT_TIMESTAMP"
+            );
+            $stmt->execute([
+                'user_id' => (int) $_SESSION['user_id'],
+                'book_id' => $bookId,
+            ]);
+            header('Location: varatut.html');
+            exit;
+        } elseif ($action === 'remove') {
             if ($bookId === false || $bookId < 1) {
                 http_response_code(400);
                 echo json_encode(['error' => 'Virheellinen ostoskoripyyntö.']);

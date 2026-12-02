@@ -515,54 +515,6 @@ function createReservedBookCard(book) {
   return card;
 }
 
-async function loadReservedStoryEditor(bookId, textarea, statusElement) {
-  try {
-    const response = await fetch(`tarina.php?book_id=${encodeURIComponent(bookId)}`);
-    if (!response.ok) {
-      throw new Error(`Tarinan lataus epäonnistui (${response.status}).`);
-    }
-    const data = await response.json();
-    textarea.value = data.story || "";
-  } catch (error) {
-    console.error(error);
-    statusElement.textContent = "Tarinan lataaminen epäonnistui.";
-  }
-}
-
-async function saveReservedStory(bookId, button) {
-  const textarea = document.getElementById(`story-${bookId}`);
-  const statusElement = textarea?.parentElement.querySelector(".reserved-story-status");
-  if (!textarea || !statusElement) {
-    return;
-  }
-
-  button.disabled = true;
-  statusElement.textContent = "Tallennetaan...";
-
-  try {
-    const response = await fetch("tarina.php", {
-      method: "POST",
-      body: new URLSearchParams({
-        book_id: bookId,
-        story: textarea.value,
-        csrf_token: csrfToken,
-      }),
-    });
-    if (!response.ok) {
-      const data = await response.json();
-      throw new Error(data.error || `Tarinan tallennus epäonnistui (${response.status}).`);
-    }
-    await response.json();
-    statusElement.textContent = "Tarina tallennettu.";
-  } catch (error) {
-    console.error(error);
-    statusElement.textContent =
-      error.message || "Tarinan tallentaminen epäonnistui.";
-  } finally {
-    button.disabled = false;
-  }
-}
-
 async function removeBookFromCart(bookId, button) {
   button.disabled = true;
 

@@ -36,44 +36,6 @@ function adminPositiveId(string $key): int
     return $value;
 }
 
-function saveBookStory(int $bookId, string $story): void
-{
-    $directory = __DIR__ . '/Tarinat';
-    if (!is_dir($directory) && !mkdir($directory, 0775, true)) {
-        throw new RuntimeException('Tarinakansion luonti epäonnistui.');
-    }
-
-    $temporaryFile = tempnam($directory, 'tarina-');
-    if ($temporaryFile === false) {
-        throw new RuntimeException('Tarinan tallennus epäonnistui.');
-    }
-
-    if (file_put_contents($temporaryFile, $story) === false) {
-        unlink($temporaryFile);
-        throw new RuntimeException('Tarinan tallennus epäonnistui.');
-    }
-
-    if (!rename($temporaryFile, $directory . '/' . $bookId . '.txt')) {
-        unlink($temporaryFile);
-        throw new RuntimeException('Tarinan tallennus epäonnistui.');
-    }
-}
-
-function readBookStory(int $bookId): string
-{
-    $path = __DIR__ . '/Tarinat/' . $bookId . '.txt';
-    if (!is_file($path)) {
-        return '';
-    }
-
-    $story = file_get_contents($path);
-    if ($story === false) {
-        throw new RuntimeException('Kirjan tarinan lukeminen epäonnistui.');
-    }
-
-    return $story;
-}
-
 $message = '';
 $errorMessage = '';
 $messages = [

@@ -47,62 +47,7 @@ if (!$reservation->fetch()) {
     exit;
 }
 
-$storyDirectory = __DIR__ . '/Tarinat';
-$storyFile = $storyDirectory . '/' . (int) $bookId . '.txt';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $csrfToken = $_POST['csrf_token'] ?? '';
-    if (
-        !is_string($csrfToken)
-        || empty($_SESSION['csrf_token'])
-        || !hash_equals($_SESSION['csrf_token'], $csrfToken)
-    ) {
-        http_response_code(403);
-        echo json_encode(['error' => 'Pyyntöä ei voitu vahvistaa. Päivitä sivu ja yritä uudelleen.']);
-        exit;
-    }
-
-    $story = $_POST['story'] ?? '';
-    if (!is_string($story)) {
-        http_response_code(400);
-        echo json_encode(['error' => 'Virheellinen tarinateksi.']);
-        exit;
-    }
-
-    $story = substr(str_replace("\r\n", "\n", $story), 0, 100000);
-
-    if (!is_dir($storyDirectory) && !mkdir($storyDirectory, 0775, true)) {
-        http_response_code(500);
-        echo json_encode(['error' => 'Tarinakansion luonti epäonnistui.']);
-        exit;
-    }
-
-    $temporaryFile = tempnam($storyDirectory, 'tarina-');
-    if ($temporaryFile === false || file_put_contents($temporaryFile, $story) === false) {
-        if ($temporaryFile !== false) {
-            unlink($temporaryFile);
-        }
-        http_response_code(500);
-        echo json_encode(['error' => 'Tarinan tallentaminen epäonnistui.']);
-        exit;
-    }
-
-    if (!rename($temporaryFile, $storyFile)) {
-        unlink($temporaryFile);
-        http_response_code(500);
-        echo json_encode(['error' => 'Tarinan tallentaminen epäonnistui.']);
-        exit;
-    }
-
-    echo json_encode([
-        'story' => $story,
-        'saved' => true,
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    exit;
-}
-
-$story = is_file($storyFile) ? file_get_contents($storyFile) : '';
 echo json_encode([
-    'story' => $story === false ? '' : $story,
+    'story' => readBookStory($bookId),
     'saved' => true,
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
