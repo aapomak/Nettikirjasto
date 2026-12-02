@@ -71,20 +71,69 @@ try {
             ? filter_var($submittedBookId, FILTER_VALIDATE_INT)
             : false;
 
-        if ($action !== 'remove' || $bookId === false || $bookId < 1) {
+        if (!in_array($action, ['remove', 'checkout'], true)) {
             http_response_code(400);
             echo json_encode(['error' => 'Virheellinen ostoskoripyyntö.']);
             exit;
         }
 
-        $stmt = $pdo->prepare(
-            "UPDATE varaukset SET status = 'peruttu'
-             WHERE user_id = :user_id AND book_id = :book_id AND status = 'varattu'"
-        );
-        $stmt->execute([
-            'user_id' => (int) $_SESSION['user_id'],
-            'book_id' => $bookId,
-        ]);
+        if ($action === 'remove') {
+            if ($bookId === false || $bookId < 1) {
+                http_response_code(400);
+                echo json_encode(['error' => 'Virheellinen ostoskoripyyntö.']);
+                exit;
+            }
+
+            $stmt = $pdo->prepare(
+                "UPDATE varaukset SET status = 'peruttu'
+                 WHERE user_id = :user_id AND book_id = :book_id AND status = 'varattu'"
+            );
+            $stmt->execute([
+                'user_id' => (int) $_SESSION['user_id'],
+                'book_id' => $bookId,
+            ]);
+        } elseif ($action === 'checkout') {
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare(
+                "SELECT r.book_id
+                 FROM varaukset r
+                 INNER JOIN Kirjat b ON b.id = r.book_id
+                 WHERE r.user_id = :user_id AND r.status = 'varattu'
+                 ORDER BY r.created_at DESC
+                 FOR UPDATE"
+            );
+            $stmt->execute(['user_id' => (int) $_SESSION['user_id']]);
+            $checkoutBookIds = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+
+            if ($checkoutBookIds !== []) {
+                foreach ($checkoutBookIds as $checkoutBookId) {
+                    $quantityStmt = $pdo->prepare(
+                        'SELECT Maara FROM Kirjat WHERE id = :book_id FOR UPDATE'
+                    );
+                    $quantityStmt->execute(['book_id' => $checkoutBookId]);
+                    $quantity = $quantityStmt->fetchColumn();
+
+                    if ($quantity === false || (int) $quantity < 1) {
+                        throw new RuntimeException('Osa kirjoista ei ole enää saatavilla.');
+                    }
+
+                    $decrementStmt = $pdo->prepare(
+                        'UPDATE Kirjat SET Maara = Maara - 1 WHERE id = :book_id AND Maara > 0'
+                    );
+                    $decrementStmt->execute(['book_id' => $checkoutBookId]);
+                }
+
+                $placeholders = implode(',', array_fill(0, count($checkoutBookIds), '?'));
+                $checkoutStmt = $pdo->prepare(
+                    "UPDATE varaukset SET status = 'tilattu'
+                     WHERE user_id = ? AND status = 'varattu' AND book_id IN ($placeholders)"
+                );
+                $checkoutStmt->execute(
+                    array_merge([(int) $_SESSION['user_id']], $checkoutBookIds)
+                );
+            }
+            $pdo->commit();
+        }
     }
 
     $stmt = $pdo->prepare(
@@ -102,9 +151,18 @@ try {
         'csrfToken' => $_SESSION['csrf_token'],
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 } catch (PDOException $error) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     error_log('Ostoskorin lataus epäonnistui: ' . $error->getMessage());
     http_response_code(500);
     echo json_encode(['error' => 'Ostoskorin lataus epäonnistui.']);
+} catch (RuntimeException $error) {
+    if (isset($pdo) && $pdo instanceof PDO && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    http_response_code(409);
+    echo json_encode(['error' => $error->getMessage()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 } catch (JsonException $error) {
     error_log('Ostoskorin JSON-muotoilu epäonnistui: ' . $error->getMessage());
     http_response_code(500);

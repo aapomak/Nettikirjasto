@@ -177,7 +177,7 @@ try {
         } elseif ($action === 'update-reservation') {
             $reservationId = adminPositiveId('reservation_id');
             $status = adminPostString('status');
-            if (!in_array($status, ['varattu', 'palautettu', 'peruttu'], true)) {
+            if (!in_array($status, ['varattu', 'tilattu', 'palautettu', 'peruttu'], true)) {
                 throw new InvalidArgumentException('Virheellinen varauksen tila.');
             }
             $stmt = $pdo->prepare('UPDATE varaukset SET status = :status WHERE id = :id');
@@ -269,6 +269,7 @@ if (!isset($books, $reservations, $users, $csrfToken)) {
 
 $reservationStatusLabels = [
     'varattu' => 'Varattu',
+    'tilattu' => 'Tilattu',
     'palautettu' => 'Palautettu',
     'peruttu' => 'Peruttu',
 ];

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="style.css" />
-    <title>Ostoskori – Posionmäen kirjasto</title>
+    <title>Omat kirjat – Posionmäen kirjasto</title>
     <script src="toiminto.js?v=4" defer></script>
   </head>
   <body>
@@ -23,7 +23,7 @@
           <a href="index.php">Etusivu</a>
           <a href="kirjasto.html">Kirjat ja aineistot</a>
           <a class="cart-link" href="varatut.html" hidden>
-            Ostoskori <span class="cart-count" data-cart-count>0</span>
+            Omat kirjat <span class="cart-count" data-cart-count>0</span>
           </a>
         </nav>
       </div>
@@ -33,14 +33,17 @@
       <section class="section">
         <div class="container">
           <div class="section-heading">
-            <h1>Ostoskorisi</h1>
+            <h1>Omat kirjat</h1>
             <p class="section-note" id="cart-message" aria-live="polite">
-              Ladataan ostoskoria...
+              Ladataan omia kirjoja...
             </p>
           </div>
           <div class="book-grid catalog-grid" id="reserved-books"></div>
+          <button class="cart-checkout-button" id="checkout-cart" type="button" hidden>
+            Tee lopullinen tilaus
+          </button>
           <p class="catalog-empty" id="cart-empty" hidden>
-            Ostoskorissa ei ole vielä kirjoja.
+            Omissa kirjoissa ei ole vielä tilattuja kirjoja.
             <a href="kirjasto.html">Tutustu kirjoihin</a>
           </p>
         </div>

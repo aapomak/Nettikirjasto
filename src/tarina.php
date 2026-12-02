@@ -43,7 +43,7 @@ $reservation->execute([
 
 if (!$reservation->fetch()) {
     http_response_code(403);
-    echo json_encode(['error' => 'Kirja ei ole ostoskorissasi.']);
+    echo json_encode(['error' => 'Kirja ei ole omissa kirjoissasi.']);
     exit;
 }
 

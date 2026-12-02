@@ -44,12 +44,16 @@ function ensureReservationTable(PDO $pdo): void
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             user_id INT UNSIGNED NOT NULL,
             book_id INT NOT NULL,
-            status ENUM('varattu', 'palautettu', 'peruttu') NOT NULL DEFAULT 'varattu',
+            status ENUM('varattu', 'tilattu', 'palautettu', 'peruttu') NOT NULL DEFAULT 'varattu',
             created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (id),
             UNIQUE KEY unique_user_book (user_id, book_id),
             KEY reservation_status (status)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+    );
+    $pdo->exec(
+        "ALTER TABLE varaukset
+         MODIFY COLUMN status ENUM('varattu', 'tilattu', 'palautettu', 'peruttu') NOT NULL DEFAULT 'varattu'"
     );
 }
 
