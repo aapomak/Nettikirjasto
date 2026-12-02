@@ -48,8 +48,13 @@
               <section class="book-story" id="book-story" hidden>
                 <h2>Kirjan tarina</h2>
                 <p id="book-story-text"></p>
+                <nav class="story-pagination" id="story-pagination" aria-label="Tarinan sivut" hidden>
+                  <button type="button" id="story-prev" class="story-page-button">Edellinen sivu</button>
+                  <span id="story-page-status" aria-live="polite"></span>
+                  <button type="button" id="story-next" class="story-page-button">Seuraava sivu</button>
+                </nav>
               </section>
-              <form action="varaa.php" method="POST">
+              <form id="reservation-form" action="varaa.php" method="POST">
                 <input id="reservation-book-id" name="book_id" type="hidden" />
                 <button id="reserve-button" type="submit">Varaa</button>
               </form>
